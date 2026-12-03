@@ -1,0 +1,266 @@
+
+/* SIGNUP PAGE */
+
+.login-wrapper {
+    min-height: 100vh;
+    height: auto;
+}
+
+/* RIGHT SECTION */
+
+.login-section {
+    flex: 1;
+    min-height: 100vh;
+    padding: 35px 25px;
+
+    background: linear-gradient(
+        -45deg,
+        #e9d5ff,
+        #fbcfe8,
+        #ddd6fe,
+        #fce7f3
+    );
+
+    background-size: 400% 400%;
+    animation: signupGradient 12s ease infinite;
+}
+
+@keyframes signupGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* SIGNUP CARD */
+
+.signup-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 32px 35px;
+    border-radius: 18px;
+    background: white;
+
+    box-shadow: 0 15px 45px rgba(80, 40, 100, 0.12);
+}
+
+.brand {
+    margin-bottom: 25px;
+}
+
+.brand h1 {
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: -1px;
+
+    background: linear-gradient(
+        135deg,
+        #833ab4,
+        #fd1d1d
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand p {
+    font-size: 14px;
+    color: #888;
+    margin-top: 8px;
+}
+
+/* FORM FIELDS */
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 48px;
+    padding: 12px 15px;
+
+    background: #fafafa;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+
+    font-size: 14px;
+    color: #333;
+
+    outline: none;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    border-color: #a855f7;
+    background: white;
+
+    box-shadow: 0 0 0 3px
+        rgba(168, 85, 247, 0.10);
+}
+
+.form-group input::placeholder {
+    color: #aaa;
+}
+
+/* PASSWORD */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    background: none;
+    border: none;
+
+    color: #833ab4;
+    font-weight: bold;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+/* CREATE ACCOUNT BUTTON */
+
+.login-button {
+    width: 100%;
+    height: 50px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: linear-gradient(
+        135deg,
+        #833ab4,
+        #fd1d1d
+    );
+
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px
+        rgba(131, 58, 180, 0.25);
+}
+
+/* DJANGO MESSAGES */
+
+.alert-message {
+    padding: 11px 14px;
+    margin-bottom: 15px;
+
+    border-radius: 7px;
+
+    background: #fff0f0;
+    color: #d93025;
+
+    font-size: 13px;
+}
+
+/* LOGIN LINK */
+
+.register-link {
+    text-align: center;
+    margin-top: 23px;
+
+    font-size: 14px;
+    color: #777;
+}
+
+.register-link a {
+    color: #833ab4;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER */
+
+.login-footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+
+    .login-wrapper {
+        display: block;
+    }
+
+    .login-hero {
+        display: none;
+    }
+
+    .login-section {
+        min-height: 100vh;
+        padding: 25px 18px;
+    }
+
+    .signup-card {
+        max-width: 450px;
+        padding: 30px 23px;
+    }
+}
+
+/* Short screens */
+
+@media (max-height: 750px) and (min-width: 769px) {
+    .login-section {
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .signup-card {
+        padding: 23px 30px;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .login-section {
+        animation: none;
+    }
+}

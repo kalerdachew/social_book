@@ -8,16 +8,47 @@ from .models import Profile,Post,LikePost, follow
 from django.contrib import auth
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.db.models import Q
+from django.views.decorators.cache import never_cache
 
-@login_required(login_url='signin')
+
+@never_cache
+@login_required(login_url='/signin')
 def index(request):
-  user_object=User.objects.get(username=request.user.username)
-  user_profile=Profile.objects.get(user=user_object)
-  posts=Post.objects.all()
-  current_user=request.user
-  follows=follow.objects.all()
-  suggested_user=Profile.objects.exclude(id=current_user.id)
-  return render(request,'index.html',{'user_profile':user_profile,'posts':posts,'suggested_users':suggested_user,'follows':follows})
+    user_profile = Profile.objects.get(user=request.user)
+
+    # Get newest posts first
+    posts = Post.objects.all().order_by('-created_at')
+
+    # Attach each post author's profile
+    for post in posts:
+        setattr(
+            post,
+            'author_profile',
+            Profile.objects.filter(user__username=post.user).first(),
+        )
+
+    # Suggested users, excluding the logged-in user
+    suggested_users = Profile.objects.exclude(
+        user=request.user
+    )
+
+    # Users the current user is following
+    following_ids = follow.objects.filter(
+        follower=request.user
+    ).values_list('followed_id', flat=True)
+
+    return render(request, 'index.html', {
+        'user_profile': user_profile,
+        'posts': posts,
+        'suggested_users': suggested_users,
+        'following_ids': following_ids,
+    })
+
+
 def signup(request):
     if request.method=='POST':
       username=request.POST['username']
@@ -48,10 +79,43 @@ def signup(request):
          return redirect('signup')
     else:
       return render(request,'signup.html')
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from django.db.models import Count
+
+@never_cache
+@login_required(login_url='/signin')
 def profile(request):
-    user_profile=Profile.objects.get(user=request.user)
-    user_posted=Post.objects.filter(user=request.user)
-    return render(request,'profile.html',{'user_profile':user_profile,'user_posted':user_posted})
+
+    user_profile = Profile.objects.get(user=request.user)
+
+    # Get posts belonging to the logged-in user
+    user_posted = Post.objects.filter(
+        user=request.user.username
+    ).order_by('-created_at')
+
+    # Get follower and following counts
+    followers_count = follow.objects.filter(
+        followed=request.user
+    ).count()
+
+    following_count = follow.objects.filter(
+        follower=request.user
+    ).count()
+
+    context = {
+        'user_profile': user_profile,
+        'user_posted': user_posted,
+        'followers_count': followers_count,
+        'following_count': following_count,
+        'posts_count': user_posted.count(),
+    }
+
+    return render(request, 'profile.html', context)
+
+
+
 def signin(request):
     if request.method == 'POST':
        username=request.POST['username']
@@ -66,45 +130,40 @@ def signin(request):
           messages.info(request,'invalid credentials')
           return redirect('/signin')
     return render(request,'signin.html')
-def search(request):
-    return render(request,'search.html')
+
 #logging out
+@never_cache
 @login_required(login_url='signin')
 def logout(request):
    auth.logout(request)
-   return redirect(request,'signin')
+   return redirect('signin')
 
+
+@never_cache
 @login_required(login_url='signin')
+
 def setting(request):
-   user_profile=Profile.objects.get(user=request.user)
-   if request.method=='POST':
-     if request.FILES.get('image') == None:
-        image=user_profile.profileimg
-        bio=request.POST['bio']
-        location=request.POST['location']
+    user_profile = Profile.objects.get(user=request.user)
 
-        user_profile.profileimg=image # type: ignore
-        user_profile.bio=bio
-        user_profile.location=location
+    if request.method == 'POST':
+        if request.FILES.get('image'):
+            user_profile.profileimg = request.FILES.get('image')
+
+        user_profile.bio = request.POST.get('bio', '')
+        user_profile.location = request.POST.get('location', '')
+
         user_profile.save()
-     if request.FILES.get('image')!=None:
-       image=request.FILES.get('image') 
-       bio=request.POST['bio']
-       location=request.POST['location']
 
-       user_profile.profileimg=image 
-       user_profile.bio=bio
-       user_profile.location=location
-       user_profile.save()
-       return redirect('setting')
+        return redirect('profile')
 
-   return render(request,'setting.html',{'user_profile':user_profile})
+    return render(
+        request,
+        'setting.html',
+        {'user_profile': user_profile}
+    )
 
-##settings test view
-def setting2(request):
-   uss_now=Profile.objects.get(user=request.user)
-   # uss_pro=Profile.objects.all()
-   return render(request,'settings2.html',{'uss_pro':uss_now})
+
+
 @login_required(login_url='signin')
 def upload(request):
    
@@ -119,16 +178,29 @@ def upload(request):
    else:
       return redirect('/')
   
+
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+
 @login_required(login_url='/signin')
-def like_post(request,post_id):
-  post = Post.objects.get(pk=post_id)
+@require_POST
+def like_post(request, post_id):
+    post = get_object_or_404(Post, pk=post_id)
 
-  if request.user in post.likes.all():
+    if post.likes.filter(pk=request.user.pk).exists():
         post.likes.remove(request.user)
-  else:
+        liked = False
+    else:
         post.likes.add(request.user)
+        liked = True
 
-  return redirect('/')
+    return JsonResponse({
+        'liked': liked,
+        'like_count': post.likes.count()
+    })
+
 
 @login_required(login_url='/signin')
 def dislike_post(request,post_id):
@@ -141,17 +213,85 @@ def dislike_post(request,post_id):
 
   return redirect('/')
 
+@login_required(login_url='/signin')
+@require_POST
+def delete_post(request, post_id):
+
+    post = get_object_or_404(Post, pk=post_id)
+
+    # Check that the logged-in user owns this post
+    if post.user != request.user.username:
+        return redirect('index')
+
+    # Check Django's Delete Post permission
+    permission = f"{post._meta.app_label}.delete_post"
+
+    if not request.user.has_perm(permission):
+        return redirect('index')
+
+    # Delete the uploaded image and database record
+    if post.image:
+        post.image.delete(save=False)
+
+    post.delete()
+
+    # Return to the page where deletion happened
+    next_url = request.META.get('HTTP_REFERER', '')
+
+    if url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()}
+    ):
+        return redirect(next_url)
+
+    return redirect('index')
+
 @login_required(login_url='signin')
-def follow_user(request,username):
-   user_to_follow=get_object_or_404(User,username)
-   if request.user != user_to_follow:
-      follow.objects.get_or_create(follower=request.user,followed=user_to_follow)
-   return redirect('/')
-   
+def follow_user(request, username):
+    user_to_follow = get_object_or_404(User, username=username)
+
+    if request.user != user_to_follow:
+        follow.objects.get_or_create(
+            follower=request.user,
+            followed=user_to_follow
+        )
+
+    return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
 @login_required(login_url='signin')
-def unfollow_user(request,username):
-   user_to_unfollow=get_object_or_404(User,username)
-   if request.user != user_to_unfollow:
-      follow.objects.filter(follower=request.user,followed=user_to_unfollow).delete()
-   return redirect('/')
+def unfollow_user(request, username):
+    user_to_unfollow = get_object_or_404(User, username=username)
+
+    if request.user != user_to_unfollow:
+        follow.objects.filter(
+            follower=request.user,
+            followed=user_to_unfollow
+        ).delete()
+
+    return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+@never_cache
+@login_required(login_url='signin')
+def search(request):
+    query = request.GET.get('username', '').strip()
+
+    users = Profile.objects.exclude(user=request.user)
+
+    if query:
+        users = users.filter(
+            Q(user__username__icontains=query)
+        )
+
+    following_ids = follow.objects.filter(
+        follower=request.user
+    ).values_list('followed_id', flat=True)
+
+    return render(request, 'search.html', {
+        'users': users,
+        'query': query,
+        'following_ids': following_ids,
+    })
+
 # Create your views here.

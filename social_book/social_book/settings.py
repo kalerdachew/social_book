@@ -27,13 +27,14 @@ SECRET_KEY = 'django-insecure-o7w@g2q9bl86+52lqqyz8f8q7mw^v=n%(nt)u##-7z-^b(=jev
 DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1',
-                 '192.168.1.10',]
+                 '192.168.1.10',
+                'localhost',
+                 '10.171.219.103' ]
 
 
 # Application definition
 
 INSTALLED_APPS = [
-    'jazzmin',
     'core',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -77,14 +78,21 @@ WSGI_APPLICATION = 'social_book.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'socialbook',
+#         'USER': 'root',
+#         'PASSWORD':'root',
+#         'HOST': 'localhost',   # Set to the MySQL server's host
+#         'PORT': '3306',       # Set to the MySQL server's port
+#     }
+# }
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'socialbook',
-        'USER': 'root',
-        'PASSWORD':'root',
-        'HOST': 'localhost',   # Set to the MySQL server's host
-        'PORT': '3306',       # Set to the MySQL server's port
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',  # This stores the database file in the project's base directory
     }
 }
 

@@ -1,166 +1,249 @@
+
 {% load static %}
 
 <!DOCTYPE html>
 <html lang="en">
-
-
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="" />
-    <meta name="keywords" content="" />
-	<title>Profile - {{user}}</title>
-   <!-- <link rel="icon" href="images/fav.png" type="image/png" sizes="16x16"> -->
-    
-    <link rel="stylesheet" href="{% static 'css/main.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/color.css' %}">
-    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 
+    <title>{{ user_profile.user.username }} | Social Book</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'assets/css/profile.css' %}">
 </head>
+
 <body>
-<!--<div class="se-pre-con"></div>-->
-<div class="theme-layout">
-	
-	</div>
-	
-	<section>
-			<div class="feature-photo">
-				<P><figure><img src="{{user_profile.profileimg.url}}" alt=""></figure></P>
-				<form>
-					<div class="add-btn">
-					<span style="color: white; font-size: 27px;"><b><u><a href="/">Home</a></u></b></span>
-					<span style="color: white; font-size: 27px;"><b>{{user_posted.count}} Post</b></span>
-					<span style="color: white; font-size: 27px;"><b>1.7m followers</b></span>
-					<span style="color: white; font-size: 27px;"><b>3.5k following</b></span>
-					<a href="" title="" data-ripple=""><button style="background-color: #ffc0cb; border: #ffc0cb;">Follow</button></a>
-					
-					</div>
-				</form>
 
-				<!-- <form class="edit-phto">
-					<i class="fa fa-camera-retro"></i>
-					<label class="fileContainer">
-						Upload Cover Photo
-					<input type="file"/>
-					</label>
-				</form> -->
-				<div class="container-fluid">
-					<div class="row merged">
-						<div class="col-lg-2 col-sm-3">
-							<div class="user-avatar">
-								<figure>
-									<img src="{{user_profile.profileimg.url}}" style="height: 250px; width: 100%;" alt="">
-									<form class="edit-phto">
-										<i class="fa fa-camera-retro"></i>
-										<label class="fileContainer">
-											<a href="setting">Upload Profile Photo</a>
-										</label>
-									</form>
-								</figure>
-							</div>
-						</div>
-						<div class="col-lg-10 col-sm-9">
-							<div class="timeline-info">
-								<ul>
-									<li class="admin-name">
-									  <h5 style="color: black;white-space: nowrap; width: 110px; font-size: 27px;"><b>{{user_profile.user.username}}</b><!--<i class="fa fa-check-circle" style="color: #48dbfb;" aria-hidden="true"></i>--></h5>
-									  <!--<span>Group Admin</span>-->
-									</li>
-									<!--<li>
-										<a class="" href="javascript:void(0)" title="" data-ripple="">Go live!</a>
-										<a class="" href="javascript:void(0)" title="" data-ripple="">Music</a>
-										<a class="" href="emporium/index-3.html" title="" data-ripple="">Emporium</a>
-										<a class="" href="fitness/index.html" title="" data-ripple="">Health Inspection</a>
-										<a class="" href="settings/account-setting.html" title="" data-ripple="">Settings</a>
-										<a class="" href="javascript:void(0)" title="" data-ripple="">Upload</a>
-										<a class="" href="time-line.html" title="" data-ripple="">time line</a>
-										<a class="" href="timeline-photos.html" title="" data-ripple="">Photos</a>
-										<a class="" href="timeline-videos.html" title="" data-ripple="">Videos</a>
-										<a class="" href="timeline-friends.html" title="" data-ripple="">Friends</a>
-										<a class="" href="timeline-groups.html" title="" data-ripple="">Groups</a>
-										<a class="" href="about.html" title="" data-ripple="">about</a>
-										<a class="" href="#" title="" data-ripple="">more</a>
+<!-- NAVIGATION -->
+<nav class="profile-navbar">
 
-									</li>-->
-								</ul>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section><!-- top area -->
-		<section>
-			<div class="bio">
-				{{user_profile.bio}}
-			</div>
-		</section>
-		
-	<section>
-		<div class="gap gray-bg">
-			<div class="container-fluid">
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="row" id="page-contents">
-							<div class="col-lg-3">
-								<aside class="sidebar static">
-									
-									
-									
-								</aside>
-							</div><!-- sidebar -->
-							
+    <a href="{% url 'index' %}" class="profile-brand">
+        <span><i class="bi bi-chat-heart-fill"></i></span>
+        Social Book
+    </a>
+
+    <form action="{% url 'search' %}" method="GET" class="profile-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="username" placeholder="Search people...">
+    </form>
+
+    <div class="profile-nav-actions">
+        <a href="{% url 'index' %}" title="Home">
+            <i class="bi bi-house-door"></i>
+        </a>
+
+        <a href="{% url 'setting' %}" title="Settings">
+            <i class="bi bi-gear"></i>
+        </a>
+
+        <a href="{% url 'profile' %}" class="nav-avatar">
+            <img src="{{ user_profile.profileimg.url }}" alt="Profile">
+        </a>
+    </div>
+
+</nav>
 
 
+<!-- PROFILE PAGE -->
+<main class="profile-container">
+
+    <!-- COVER IMAGE -->
+    <section class="profile-cover">
+
+        <div class="cover-overlay">
+            <span class="cover-label">
+                <i class="bi bi-stars"></i> Your Social Space
+            </span>
+        </div>
+
+    </section>
 
 
+    <!-- PROFILE INFORMATION -->
+    <section class="profile-information">
+
+        <div class="profile-main-info">
+
+            <div class="profile-picture-wrapper">
+                <img src="{{ user_profile.profileimg.url }}" alt="{{ user_profile.user.username }}" class="main-profile-picture">
+            </div>
+
+            <div class="profile-details">
+
+                <h1>{{ user_profile.user.username }}</h1>
+
+                {% if user_profile.location %}
+                    <p class="profile-location">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        {{ user_profile.location }}
+                    </p>
+                {% else %}
+                    <p class="profile-location">
+                        <i class="bi bi-geo-alt"></i>
+                        Location not added
+                    </p>
+                {% endif %}
+
+                <p class="profile-bio">
+                    {% if user_profile.bio %}
+                        {{ user_profile.bio|linebreaksbr }}
+                    {% else %}
+                        <span class="empty-bio">No bio added yet. Tell people something about yourself!</span>
+                    {% endif %}
+                </p>
+
+            </div>
+
+            <div class="profile-edit-area">
+
+                <a href="{% url 'setting' %}" class="edit-profile-button">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Profile
+                </a>
+
+            </div>
+
+        </div>
 
 
+        <!-- PROFILE STATISTICS -->
+        <div class="profile-statistics">
+
+            <div class="stat-item">
+                <strong>{{ posts_count }}</strong>
+                <span>Posts</span>
+            </div>
+
+            <div class="stat-item">
+                <strong>{{ followers_count }}</strong>
+                <span>Followers</span>
+            </div>
+
+            <div class="stat-item">
+                <strong>{{ following_count }}</strong>
+                <span>Following</span>
+            </div>
+
+        </div>
+
+    </section>
 
 
+    <!-- PROFILE CONTENT -->
+    <section class="profile-content">
 
-							<div class="col-lg-6">
-								<div class="central-meta">
-									<ul class="photos">
-					
-										<li>
-											<a class="strip" href="https://cdn.business2community.com/wp-content/uploads/2017/08/blank-profile-picture-973460_640.png" title="" data-strip-group="mygroup" data-strip-group-options="loop: false">
-												<img src="https://cdn.business2community.com/wp-content/uploads/2017/08/blank-profile-picture-973460_640.png" style="height: 250px; width: 300px;" alt=""></a>
-										</li>
+        <div class="gallery-heading">
 
-										<li>
-											<a class="strip" href="https://cdn.business2community.com/wp-content/uploads/2017/08/blank-profile-picture-973460_640.png" title="" data-strip-group="mygroup" data-strip-group-options="loop: false">
-												<img src="https://cdn.business2community.com/wp-content/uploads/2017/08/blank-profile-picture-973460_640.png" style="height: 250px; width: 300px;" alt=""></a>
-										</li>
+            <div>
+                <h2><i class="bi bi-grid-3x3-gap-fill"></i> My Posts</h2>
+                <p>All your shared moments in one place.</p>
+            </div>
 
-										<li>
-											<a class="strip" href="https://cdn.business2community.com/wp-content/uploads/2017/08/blank-profile-picture-973460_640.png" title="" data-strip-group="mygroup" data-strip-group-options="loop: false">
-												<img src="https://cdn.business2community.com/wp-content/uploads/2017/08/blank-profile-picture-973460_640.png" style="height: 250px; width: 300px;" alt=""></a>
-										</li>
-										
-										
-									</ul>
-									<!--<div class="lodmore"><button class="btn-view btn-load-more"></button></div>-->
-								</div><!-- photos -->
-							</div><!-- centerl meta -->
-							<div class="col-lg-3">
-								<aside class="sidebar static">
-									
-								</aside>
-							</div><!-- sidebar -->
-						</div>	
-					</div>
-				</div>
-			</div>
-		</div>	
-	</section>
+            <a href="{% url 'index' %}" class="back-home-button">
+                <i class="bi bi-house"></i>
+                Home
+            </a>
 
-	
-	
-	<script data-cfasync="false" src="{% static '../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js' %}"></script><script src="js/main.min.js"></script>
-	<script src="{% static 'js/script.js' %}"></script>
+            <a href="{% url 'logout' %}" class="logout-link">
+                <i class="bi bi-box-arrow-right"></i>
+                  <span>Logout</span>
+            </a>
 
-</body>	
+        </div>
 
 
+        <div class="profile-gallery">
+
+    {% for post in user_posted %}
+
+    <article class="gallery-item">
+
+        <img src="{{ post.image.url }}" alt="{{ post.caption }}">
+
+        <!-- DELETE POST BUTTON -->
+        <form method="POST"
+              action="{% url 'delete_post' post.id %}"
+              class="gallery-delete-form"
+              onsubmit="return confirm('Are you sure you want to delete this post?');">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="gallery-delete-button"
+                    title="Delete this post">
+
+                <i class="bi bi-trash3-fill"></i>
+
+            </button>
+
+        </form>
+
+        <!-- POST OVERLAY -->
+        <div class="gallery-overlay">
+
+            <p>{{ post.caption }}</p>
+
+            <div class="gallery-post-stats">
+
+                <span>
+                    <i class="bi bi-heart-fill"></i>
+                    {{ post.likes.count }}
+                </span>
+
+                <span>
+                    <i class="bi bi-hand-thumbs-down-fill"></i>
+                    {{ post.dislikes.count }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% empty %}
+
+    <p>You haven't posted anything yet.</p>
+
+    {% endfor %}
+
+</div>
+    </section>
+
+</main>
+
+
+<footer class="profile-footer">
+    <p>© 2026 Social Book. Connect. Share. Discover.</p>
+</footer>
+
+<script>
+    function togglePostMenu(button) {
+
+    const container = button.closest('.post-menu-container');
+
+    document.querySelectorAll('.post-menu-container.active')
+        .forEach(menu => {
+            if (menu !== container) {
+                menu.classList.remove('active');
+            }
+        });
+
+    container.classList.toggle('active');
+}
+
+document.addEventListener('click', function(event) {
+
+    if (!event.target.closest('.post-menu-container')) {
+        document.querySelectorAll('.post-menu-container.active')
+            .forEach(menu => menu.classList.remove('active'));
+    }
+
+});
+</script>
+</body>
 </html>
