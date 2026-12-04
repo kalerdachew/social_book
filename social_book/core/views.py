@@ -1,18 +1,18 @@
 
 from email.mime import image
-from django.shortcuts import render,redirect,get_object_or_404
-from django.contrib.auth.models import User
-from django.contrib import messages
-from django.http import HttpResponse
-from .models import Profile,Post,LikePost, follow
-from django.contrib import auth
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ObjectDoesNotExist
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from django.utils.http import url_has_allowed_host_and_scheme
-from django.db.models import Q
-from django.views.decorators.cache import never_cache
+from django.shortcuts import render, redirect, get_object_or_404  # type: ignore[reportMissingModuleSource]
+from django.contrib.auth.models import User  # type: ignore[reportMissingModuleSource]
+from django.contrib import messages  # type: ignore[reportMissingModuleSource]
+from django.http import HttpResponse  # type: ignore[reportMissingModuleSource]
+from .models import Profile,Post,LikePost, follow,Notification
+from django.contrib import auth  # type: ignore[reportMissingModuleSource]
+from django.contrib.auth.decorators import login_required  # type: ignore[reportMissingModuleSource]
+from django.core.exceptions import ObjectDoesNotExist  # type: ignore[reportMissingModuleSource]
+from django.http import JsonResponse  # type: ignore[reportMissingModuleSource]
+from django.views.decorators.http import require_POST  # type: ignore[reportMissingModuleSource]
+from django.utils.http import url_has_allowed_host_and_scheme  # type: ignore[reportMissingModuleSource]
+from django.db.models import Q  # type: ignore[reportMissingModuleSource]
+from django.views.decorators.cache import never_cache  # type: ignore[reportMissingModuleSource]
 
 
 @never_cache
@@ -179,22 +179,48 @@ def upload(request):
       return redirect('/')
   
 
-from django.http import JsonResponse
+from django.http import JsonResponse  # type: ignore[reportMissingModuleSource]
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 
-@login_required(login_url='/signin')
+@login_required(login_url='signin')
 @require_POST
 def like_post(request, post_id):
+
     post = get_object_or_404(Post, pk=post_id)
 
+    post_owner = get_object_or_404(
+        User,
+        username=post.user
+    )
+
     if post.likes.filter(pk=request.user.pk).exists():
+
         post.likes.remove(request.user)
         liked = False
+
+        # Remove the corresponding like notification
+        Notification.objects.filter(
+            recipient=post_owner,
+            sender=request.user,
+            notification_type='like',
+            post=post
+        ).delete()
+
     else:
+
         post.likes.add(request.user)
         liked = True
+
+        # Don't notify users when they like their own posts
+        if request.user != post_owner:
+            Notification.objects.get_or_create(
+                recipient=post_owner,
+                sender=request.user,
+                notification_type='like',
+                post=post
+            )
 
     return JsonResponse({
         'liked': liked,
@@ -251,10 +277,16 @@ def follow_user(request, username):
     user_to_follow = get_object_or_404(User, username=username)
 
     if request.user != user_to_follow:
-        follow.objects.get_or_create(
+        _, created = follow.objects.get_or_create(
             follower=request.user,
             followed=user_to_follow
         )
+        if created:
+            Notification.objects.create(
+                recipient=user_to_follow,
+                sender=request.user,
+                notification_type='follow'
+            )
 
     return redirect(request.META.get('HTTP_REFERER', '/'))
 
@@ -294,4 +326,25 @@ def search(request):
         'following_ids': following_ids,
     })
 
+@never_cache
+@login_required(login_url='signin')
+def notifications(request):
+
+    user_notifications = Notification.objects.filter(
+        recipient=request.user
+    ).select_related('sender', 'post').order_by('-created_at')
+
+    # Attach the sender's profile information
+    for notification in user_notifications:
+        setattr(
+            notification,
+            'sender_profile',
+            Profile.objects.filter(user=notification.sender).first(),
+        )
+
+    context = {
+        'notifications': user_notifications,
+    }
+
+    return render(request, 'notifications.html', context)
 # Create your views here.

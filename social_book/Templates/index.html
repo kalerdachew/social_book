@@ -34,7 +34,7 @@
     </form>
 
     <div class="nav-right">
-        <a href="#" class="nav-icon" title="Notifications">
+        <a href="{% url 'notifications' %}" class="nav-icon" title="Notifications">
             <i class="bi bi-bell"></i>
             <span class="notification-dot"></span>
         </a>
@@ -182,7 +182,7 @@
 
         {% for post in posts %}
 
-        <article class="post-card">
+        <article class="post-card" id="post-{{ post.id }}">
 
             <div class="post-header">
 

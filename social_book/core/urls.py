@@ -14,4 +14,5 @@ urlpatterns=[
    path('follow/<str:username>/', views.follow_user, name='follow'),
    path('unfollow/<str:username>/', views.unfollow_user, name='unfollow'),
    path('delete-post/<uuid:post_id>/',views.delete_post, name='delete_post'), 
+   path('notifications/', views.notifications, name='notifications'),
 ]

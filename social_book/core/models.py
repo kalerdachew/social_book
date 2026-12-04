@@ -1,9 +1,8 @@
 
 from unittest.util import _MAX_LENGTH
 from xml.parsers.expat import model
-from django.db import models
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import User
+from django.db import models  # type: ignore[reportMissingModuleSource]
+from django.contrib.auth import get_user_model  # type: ignore[reportMissingModuleSource]
 import uuid
 from datetime import datetime
 
@@ -44,4 +43,46 @@ class follow(models.Model):
 
   class Meta:
      unique_together=('follower','followed')
+
+class Notification(models.Model):
+
+    NOTIFICATION_TYPES = (
+        ('follow', 'Follow'),
+        ('like', 'Like'),
+    )
+
+    recipient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='notifications_received'
+    )
+
+    sender = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='notifications_sent'
+    )
+
+    notification_type = models.CharField(
+        max_length=20,
+        choices=NOTIFICATION_TYPES
+    )
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='notifications'
+    )
+
+    is_read = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.sender.username} - {self.notification_type}"
       
