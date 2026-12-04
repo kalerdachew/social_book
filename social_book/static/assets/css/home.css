@@ -1156,3 +1156,65 @@ textarea {
 .logout-link i {
     font-size: 18px;
 }
+
+/* NOTIFICATION BELL */
+.notification-bell {
+    position: relative;
+    width: 45px;
+    height: 45px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: #fff !important;
+    border-radius: 14px;
+    text-decoration: none;
+    font-size: 21px;
+    box-shadow: 0 5px 15px rgba(139, 92, 246, 0.25);
+    transition: all 0.3s ease;
+}
+
+.notification-bell:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+    color: #fff !important;
+}
+
+.notification-bell i {
+    transition: transform 0.3s ease;
+}
+
+.notification-bell:hover i {
+    transform: rotate(-15deg);
+}
+
+/* UNREAD NOTIFICATION BADGE */
+.notification-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ff304f;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    border: 2px solid #fff;
+    border-radius: 50px;
+    box-shadow: 0 3px 8px rgba(255, 48, 79, 0.3);
+    z-index: 5;
+    animation: badgePop 0.3s ease;
+}
+
+@keyframes badgePop {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}

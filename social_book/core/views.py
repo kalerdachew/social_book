@@ -41,11 +41,17 @@ def index(request):
         follower=request.user
     ).values_list('followed_id', flat=True)
 
+    unread_notifications_count = Notification.objects.filter(
+                recipient=request.user,
+                is_read=False
+        ).count()
+
     return render(request, 'index.html', {
         'user_profile': user_profile,
         'posts': posts,
         'suggested_users': suggested_users,
         'following_ids': following_ids,
+        'unread_notifications_count': unread_notifications_count,
     })
 
 
@@ -342,6 +348,11 @@ def notifications(request):
             Profile.objects.filter(user=notification.sender).first(),
         )
 
+            # Mark unread notifications as read
+    Notification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).update(is_read=True)
     context = {
         'notifications': user_notifications,
     }

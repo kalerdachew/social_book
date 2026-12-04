@@ -34,9 +34,14 @@
     </form>
 
     <div class="nav-right">
-        <a href="{% url 'notifications' %}" class="nav-icon" title="Notifications">
-            <i class="bi bi-bell"></i>
-            <span class="notification-dot"></span>
+        <a href="{% url 'notifications' %}" class="notification-bell">
+               <i class="bi bi-bell-fill"></i>
+
+             {% if unread_notifications_count > 0 %}
+                 <span class="notification-badge">
+                   {{ unread_notifications_count }}
+                 </span>
+             {% endif %}
         </a>
 
         <a href="#" class="nav-icon" title="Messages">
