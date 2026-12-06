@@ -28,7 +28,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1',
                 'localhost',
-                  '192.168.137.1', ]
+                  '192.168.1.3',]
 
 
 # Application definition
