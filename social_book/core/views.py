@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404  # type: ignore
 from django.contrib.auth.models import User  # type: ignore[reportMissingModuleSource]
 from django.contrib import messages  # type: ignore[reportMissingModuleSource]
 from django.http import HttpResponse  # type: ignore[reportMissingModuleSource]
-from .models import Profile,Post,LikePost, follow,Notification
+from .models import Profile,Post,LikePost, follow,Notification,Message
 from django.contrib import auth  # type: ignore[reportMissingModuleSource]
 from django.contrib.auth.decorators import login_required  # type: ignore[reportMissingModuleSource]
 from django.core.exceptions import ObjectDoesNotExist  # type: ignore[reportMissingModuleSource]
@@ -21,15 +21,13 @@ def index(request):
     user_profile = Profile.objects.get(user=request.user)
 
     # Get newest posts first
-    posts = Post.objects.all().order_by('-created_at')
+    posts = Post.objects.select_related('user').all().order_by('-created_at')
 
     # Attach each post author's profile
     for post in posts:
-        setattr(
-            post,
-            'author_profile',
-            Profile.objects.filter(user__username=post.user).first(),
-        )
+        setattr(post, 'author_profile', Profile.objects.filter(
+            user=post.user
+        ).first())
 
     # Suggested users, excluding the logged-in user
     suggested_users = Profile.objects.exclude(
@@ -98,7 +96,7 @@ def profile(request):
 
     # Get posts belonging to the logged-in user
     user_posted = Post.objects.filter(
-        user=request.user.username
+        user=request.user
     ).order_by('-created_at')
 
     # Get follower and following counts
@@ -174,12 +172,11 @@ def setting(request):
 def upload(request):
    
    if request.method=='POST':
-      user=request.user.username
+      user=request.user
       image=request.FILES.get('image_upload')
       caption=request.POST['caption']
       
-      newpost=Post.objects.create(user=user,image=image,caption=caption)
-      newpost.save() 
+      Post.objects.create(user=user,image=image,caption=caption)
       return redirect('/')
    else:
       return redirect('/')
@@ -252,7 +249,7 @@ def delete_post(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
 
     # Check that the logged-in user owns this post
-    if post.user != request.user.username:
+    if post.user != request.user:
         return redirect('index')
 
     # Check Django's Delete Post permission
@@ -358,4 +355,59 @@ def notifications(request):
     }
 
     return render(request, 'notifications.html', context)
+
+#messaging(inbox) functionality
+
+@login_required(login_url='signin')
+def inbox(request):
+
+    users = Profile.objects.exclude(
+        user=request.user
+    ).select_related('user').order_by('user__username')
+
+    return render(request, 'inbox.html', {
+        'users': users
+    })
+
+#message reading and chatting functionality
+@login_required(login_url='signin')
+def chat(request, username):
+
+    other_user = get_object_or_404(
+        User,
+        username=username
+    )
+
+    if request.user == other_user:
+        return redirect('inbox')
+
+    if request.method == 'POST':
+        body = request.POST.get('body', '').strip()
+
+        if body:
+            Message.objects.create(
+                sender=request.user,
+                receiver=other_user,
+                body=body
+            )
+
+        return redirect('chat', username=username)
+
+    chat_messages = Message.objects.filter(
+        Q(sender=request.user, receiver=other_user) |
+        Q(sender=other_user, receiver=request.user)
+    ).order_by('created_at')
+
+    # Mark received messages as read
+    Message.objects.filter(
+        sender=other_user,
+        receiver=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    return render(request, 'chat.html', {
+        'other_user': other_user,
+        'chat_messages': chat_messages
+    })
+
 # Create your views here.

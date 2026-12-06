@@ -18,16 +18,41 @@ class Profile(models.Model):
         return (self.user.username) # type: ignore
 
 class Post(models.Model):
-    id=models.UUIDField(primary_key=True,default=uuid.uuid4)
-    user=models.CharField(max_length=100)
-    image=models.ImageField('post_images',upload_to='uploaded_images')
-    caption=models.TextField()
-    created_at=models.DateTimeField(default=datetime.now)
-    likes = models.ManyToManyField(User, related_name='post_likes', blank=True)
-    dislikes = models.ManyToManyField(User, related_name='post_dislikes', blank=True)
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='posts'
+    )
+
+    image = models.ImageField(
+        upload_to='uploaded_images'
+    )
+
+    caption = models.TextField()
+
+    created_at = models.DateTimeField(default=datetime.now)
+
+    likes = models.ManyToManyField(
+        User,
+        related_name='post_likes',
+        blank=True
+    )
+
+    dislikes = models.ManyToManyField(
+        User,
+        related_name='post_dislikes',
+        blank=True
+    )
 
     def __str__(self):
-        return self.user
+        return self.user.username
 
 class LikePost(models.Model):
  post_id=models.CharField(max_length=500)
@@ -85,4 +110,31 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.sender.username} - {self.notification_type}"
+
+#messageing model
+class Message(models.Model):
+
+    sender = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='sent_messages'
+    )
+
+    receiver = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='received_messages'
+    )
+
+    body = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.sender.username} → {self.receiver.username}"
       

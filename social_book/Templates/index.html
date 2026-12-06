@@ -201,12 +201,12 @@
                     {% endif %}
 
                     <div>
-                        <h4>{{ post.user }}</h4>
+                        <h4>{{ post.user.username }}</h4>
                         <span>{{ post.created_at|date:"M d, Y · h:i A" }}</span>
                     </div>
                 </div>
 
-                {% if post.user == request.user.username %}
+                {% if post.user == request.user %}
                    <div class="post-menu-container">
 
     <button type="button"
