@@ -370,16 +370,15 @@ def inbox(request):
     })
 
 #message reading and chatting functionality
+
 @login_required(login_url='signin')
 def chat(request, username):
-
-    other_user = get_object_or_404(
-        User,
-        username=username
-    )
+    other_user = get_object_or_404(User, username=username)
 
     if request.user == other_user:
         return redirect('inbox')
+
+    other_profile = Profile.objects.filter(user=other_user).first()
 
     if request.method == 'POST':
         body = request.POST.get('body', '').strip()
@@ -398,7 +397,6 @@ def chat(request, username):
         Q(sender=other_user, receiver=request.user)
     ).order_by('created_at')
 
-    # Mark received messages as read
     Message.objects.filter(
         sender=other_user,
         receiver=request.user,
@@ -407,7 +405,9 @@ def chat(request, username):
 
     return render(request, 'chat.html', {
         'other_user': other_user,
+        'other_profile': other_profile,
         'chat_messages': chat_messages
     })
+
 
 # Create your views here.

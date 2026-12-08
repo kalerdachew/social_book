@@ -44,7 +44,7 @@
              {% endif %}
         </a>
 
-        <a href="#" class="nav-icon" title="Messages">
+        <a href="{% url 'inbox' %}" class="nav-icon" title="Messages">
             <i class="bi bi-chat-dots"></i>
         </a>
          
@@ -53,7 +53,7 @@
                <span>Logout</span>
         </a>
         <a href="{% url 'profile' %}" class="nav-profile">
-            <img src="{{ user_profile.profileimg.url }}" alt="My profile">
+            <img src="{{ user_profile.profileimg.url }}" alt="Profile picture">
         </a>
     </div>
 </nav>
@@ -65,7 +65,7 @@
     <aside class="left-sidebar">
 
         <div class="sidebar-profile">
-            <img src="{{ user_profile.profileimg.url }}" alt="Profile picture">
+            <img src="{{ user_profile.profileimg.url }}" alt="My profile">
             <div>
                 <h4>{{ user_profile.user.username }}</h4>
                 <p>Welcome back!</p>
@@ -152,7 +152,7 @@
         <!-- CREATE POST -->
         <section class="create-post-card">
             <div class="create-post-top">
-                <img src="{{ user_profile.profileimg.url }}" alt="Your profile">
+                <img src="{{user_profile.profileimg.url }}" alt="Your profile">
                 <span>What's on your mind, {{ user_profile.user.username }}?</span>
             </div>
 
@@ -311,7 +311,7 @@
             <div class="suggested-user">
 
                 <a href="{% url 'profile' %}" class="suggested-user-info">
-                    <img src="{{ suggested.profileimg.url }}" alt="{{ suggested.user.username }}">
+                    <img src="{{ suggested.profileimg.url }}" alt="{{ suggested.user.username }}" alt="Profile picture">
 
                     <div>
                         <h4>{{ suggested.user.username }}</h4>
