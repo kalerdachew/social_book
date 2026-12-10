@@ -485,3 +485,82 @@ body {
 .read-check {
     color: #32a6e8;
 }
+.message-preview {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    color: #999;
+    font-weight: 400;
+}
+
+.message-preview {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 5px;
+    color: #999;
+    font-size: 13px;
+}
+
+.message-preview .message-count {
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ff3040;
+    color: #ffffff;
+
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+
+    box-shadow: 0 2px 5px rgba(255, 48, 64, 0.25);
+    flex-shrink: 0;
+}
+.user-info h5 {
+    margin-bottom: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #30243d;
+}
+.conversation-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.conversation-info h5 {
+    margin-bottom: 5px;
+}
+
+.conversation-info .message-preview {
+    margin: 0;
+    color: #999;
+    font-size: 13px;
+}
+
+/* Red circular message count badge */
+.conversation-info .message-preview .message-count {
+    display: inline-flex !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    background-color: #ff3040 !important;
+    color: #ffffff !important;
+
+    border-radius: 50% !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+
+    padding: 0 !important;
+    margin-right: 5px;
+    flex-shrink: 0;
+}

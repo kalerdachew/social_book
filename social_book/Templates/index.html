@@ -44,9 +44,15 @@
              {% endif %}
         </a>
 
-        <a href="{% url 'inbox' %}" class="nav-icon" title="Messages">
-            <i class="bi bi-chat-dots"></i>
+        
+        <a href="{% url 'inbox' %}" class="nav-icon message-icon" title="Messages">
+                 <i class="bi bi-chat-dots"></i>
+
+                {% if inbox_count > 0 %}
+                   <span class="message-badge">{{ inbox_count }}</span>
+                {% endif %}
         </a>
+
          
         <a href="{% url 'logout' %}" class="logout-link">
                <i class="bi bi-box-arrow-right"></i>

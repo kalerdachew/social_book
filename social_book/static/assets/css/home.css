@@ -144,6 +144,52 @@ textarea {
     object-fit: cover;
     border: 3px solid #e6d8ff;
 }
+/* Messaging notification badge */
+
+.message-icon {
+    position: relative;
+}
+
+.message-badge {
+    position: absolute;
+    top: -7px;
+    right: -8px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 50px;
+    background: #ed326d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid #fff;
+    line-height: 1;
+}
+
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    color: #e747a5;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.logout-link:hover {
+    background: #fff0f7;
+    color: #c52b83;
+    transform: translateY(-2px);
+}
+
+.logout-link i {
+    font-size: 18px;
+}
 
 /* =================================
    MAIN PAGE LAYOUT
@@ -1135,27 +1181,6 @@ textarea {
 .delete-post-option:hover {
     background: #fff0f1;
 }
-.logout-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 10px 18px;
-    border-radius: 12px;
-    color: #e747a5;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s ease;
-}
-
-.logout-link:hover {
-    background: #fff0f7;
-    color: #c52b83;
-    transform: translateY(-2px);
-}
-
-.logout-link i {
-    font-size: 18px;
-}
 
 /* NOTIFICATION BELL */
 .notification-bell {
@@ -1218,3 +1243,4 @@ textarea {
         transform: scale(1);
     }
 }
+

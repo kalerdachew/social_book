@@ -38,35 +38,45 @@
 
         <h6>PEOPLE ON SOCIAL BOOK</h6>
 
-        {% for person in users %}
+        
+{% for person in users %}
 
-        <a href="{% url 'chat' person.user.username %}" class="conversation-item">
+<a href="{% url 'chat' person.user.username %}" class="conversation-item">
 
-            <div class="conversation-avatar">
-             <img src="{{ person.profileimg.url }}"
-                 alt="{{ person.user.username }}">
-            </div>
+    <div class="conversation-avatar">
+        <img src="{{ person.profileimg.url }}"
+             alt="{{ person.user.username }}">
+    </div>
 
-            <div class="conversation-info">
-            <h5>{{ person.user.username }}</h5>
-              <p>Start a conversation</p>
+    <div class="conversation-info">
+    <h5>{{ person.user.username }}</h5>
+
+          <div class="message-preview">
+               {% if person.message_count > 0 %}
+              <span class="message-count">
+            {{ person.message_count }}
+              </span>
+               {% endif %}
+              <span>{{ person.message_preview }}</span>
+          </div>
+   </div>
+
+    <div class="conversation-arrow">
+        <i class="bi bi-chevron-right"></i>
+    </div>
+
+</a>
+
+{% empty %}
+
+<div class="empty-messages">
+    <i class="bi bi-chat-dots"></i>
+    <h4>No users found</h4>
+    <p>There are no other users to message yet.</p>
 </div>
 
-            <div class="conversation-arrow">
-                <i class="bi bi-chevron-right"></i>
-            </div>
+{% endfor %}
 
-        </a>
-
-        {% empty %}
-
-        <div class="empty-messages">
-            <i class="bi bi-chat-dots"></i>
-            <h4>No users found</h4>
-            <p>There are no other users to message yet.</p>
-        </div>
-
-        {% endfor %}
 
     </div>
 

@@ -44,12 +44,18 @@ def index(request):
                 is_read=False
         ).count()
 
+    inbox_count = Message.objects.filter(
+        receiver=request.user,
+    is_read=False
+         ).values('sender').distinct().count()
+
     return render(request, 'index.html', {
         'user_profile': user_profile,
         'posts': posts,
         'suggested_users': suggested_users,
         'following_ids': following_ids,
         'unread_notifications_count': unread_notifications_count,
+        'inbox_count': inbox_count,
     })
 
 
@@ -358,21 +364,45 @@ def notifications(request):
 
 #messaging(inbox) functionality
 
+
+
 @login_required(login_url='signin')
 def inbox(request):
-
     users = Profile.objects.exclude(
         user=request.user
     ).select_related('user').order_by('user__username')
+
+    for person in users:
+
+        # Count messages this person has sent you
+        setattr(person, 'message_count', Message.objects.filter(
+            sender=person.user,
+            receiver=request.user,
+            is_read=False
+        ).count())
+
+        last_message = Message.objects.filter(
+            Q(sender=request.user, receiver=person.user) |
+            Q(sender=person.user, receiver=request.user)
+        ).order_by('-created_at').first()
+
+        setattr(person, 'last_message', last_message)
+
+        if last_message:
+            if last_message.sender == person.user:
+                setattr(person, 'message_preview', "Sent you a message")
+            else:
+                setattr(person, 'message_preview', "You sent a message")
+        else:
+            setattr(person, 'message_preview', "Start a conversation")
 
     return render(request, 'inbox.html', {
         'users': users
     })
 
-#message reading and chatting functionality
-
 @login_required(login_url='signin')
 def chat(request, username):
+
     other_user = get_object_or_404(User, username=username)
 
     if request.user == other_user:
@@ -397,6 +427,7 @@ def chat(request, username):
         Q(sender=other_user, receiver=request.user)
     ).order_by('created_at')
 
+    # Mark received messages as read
     Message.objects.filter(
         sender=other_user,
         receiver=request.user,
@@ -408,6 +439,7 @@ def chat(request, username):
         'other_profile': other_profile,
         'chat_messages': chat_messages
     })
+
 
 
 # Create your views here.
